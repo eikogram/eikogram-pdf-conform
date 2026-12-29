@@ -1,0 +1,73 @@
+= Eikogram::PdfConform
+
+The standalone conformance lens for PDF: it validates a PDF document against
+the PDF conformance profiles over the typed PDF model of the
+https://github.com/eikogram/eikogram-pdf-ruby[eikogram-pdf] gem, and renders
+the findings as https://github.com/claricle/lens_core[lens_core]
+diagnostics v1.
+
+The lens is a read-only view over the PDF model: it accepts a parsed
++Eikogram::Pdf::Document+, a Pathname, or PDF bytes, and never modifies the
+document.
+
+== Installation
+
+[source,sh]
+----
+gem install eikogram-pdf-conform
+----
+
+== Usage
+
+[source,ruby]
+----
+require "eikogram/pdf_conform"
+
+report = Eikogram::PdfConform.validate(File.binread("doc.pdf"),
+                                       profile: :pdf_a, level: :a2b)
+
+report.valid                        # => false
+report.diagnostics.first.kind       # => "6.1-2"
+Eikogram::PdfConform::LensReport    # the LensCore diagnostics-v1 adapter
+----
+
++profile:+ names the profile family and +level:+ selects the level within a
+family that has levels:
+
+|===
+| Profile | Levels
+
+| +:pdf_a+ | +:a1b+ (default +:a2b+), +:a1a+, +:a2a+, +:a3b+, +:a3a+, +:a4+
+| +:pdf_x+ | +:x1a+, +:x3+, +:x4+ (default), +:x6+
+| +:pdf_ua+ | none
+| +:pdf_vt+ | +:vt1+ (default), +:vt2+
+| +:pdf_2_af+ | none
+| +:pades+ | +:"B-B"+ (default), +:"B-T"+, +:"B-LT"+, +:"B-LTA"+
+| +:ltv+ | none
+| +:tagged_pdf+ | none
+| +:structure_elements+ | none
+| +:pdf_a4_deep+ | none
+| +:pdf_ua2_deep+ | none
+| +:pdf_ua_tagging_deep+ | none
+|===
+
+The profile modules (+PdfA+, +PdfX+, +PdfUA+, +Pades+, +Ltv+, +TaggedPdf+,
++StructureElements+, ...) and their +validate+ methods remain available
+directly for callers that work with +ValidationResult+ in memory.
+
+== Diagnostics
+
+Each diagnostic carries a requirement ID +pdf.<rule_id>+ (for example
++pdf.6.1-2+), the rule id as its +kind+, the violation message and the
+violating object and specification clause in +context+, and a citation to the
+profile family's international standard (ISO 19005 for PDF/A, ISO 15930 for
+PDF/X, ISO 14289 for PDF/UA, ISO 16612 for PDF/VT, ISO 32000-2 for PDF 2.0,
+ETSI EN 319 142-1 for PAdES).
+
+== Development
+
+[source,sh]
+----
+bundle install
+bundle exec rake     # rspec + rubocop
+----

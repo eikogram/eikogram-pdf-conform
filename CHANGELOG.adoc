@@ -1,0 +1,8 @@
+= Changelog
+
+== 0.1.0 (2026-12-29)
+
+* Initial release: standalone PDF conformance lens extracted from
+  eikogram-pdf. Ships the PDF/A, PDF/X, PDF/UA, PDF/UA-2, PDF/VT, PDF 2.0 AF,
+  PAdES, LTV, Tagged PDF and structure-element rule sets, and renders the
+  findings as lens_core diagnostics v1 (+Eikogram::PdfConform.validate+).
